@@ -39,15 +39,24 @@ On the next interval, `failed` entries are eligible for retry. `pending` and `co
 - **Trigger**: Completed `daily_reviews` with no signal record or a `failed` signal status.
 - **Outcome**: Populates `daily_review_signals` and marks the review `completed` in `signals_status`.
 
+### 5. Daily Review Embedding Worker (`src/workers/embedding.rs` via generic worker)
+
+- **Task**: Generates vector embeddings for completed daily reviews.
+- **Trigger**: `daily_reviews` with a `completed` status but no embedding record, or with a `failed` embedding record in `daily_review_embedding_metadata`.
+- **Outcome**: Populates `daily_review_embedding_vec` and marks the metadata row `completed`. Enables semantic search over past reviews.
+
 ## Configuration
 
 Workers are disabled by default. Enable and tune them via environment variables (or equivalent CLI flags):
 
 | Variable | Default | Description |
 |---|---|---|
-| `FROID_EMBEDDING_WORKER_ENABLED` | `false` | Enable the embedding worker |
+| `FROID_EMBEDDING_WORKER_ENABLED` | `false` | Enable the journal entry embedding worker |
 | `FROID_EMBEDDING_WORKER_BATCH_SIZE` | `20` | Entries processed per cycle |
 | `FROID_EMBEDDING_WORKER_INTERVAL_SECONDS` | `300` | Polling interval |
+| `FROID_DAILY_REVIEW_EMBEDDING_WORKER_ENABLED` | `false` | Enable the daily review embedding worker |
+| `FROID_DAILY_REVIEW_EMBEDDING_WORKER_BATCH_SIZE` | `20` | Reviews processed per cycle |
+| `FROID_DAILY_REVIEW_EMBEDDING_WORKER_INTERVAL_SECONDS` | `300` | Polling interval |
 | `FROID_EXTRACTION_WORKER_ENABLED` | `false` | Enable the extraction worker |
 | `FROID_EXTRACTION_WORKER_BATCH_SIZE` | `20` | Entries processed per cycle |
 | `FROID_EXTRACTION_WORKER_INTERVAL_SECONDS` | `300` | Polling interval |

@@ -17,12 +17,14 @@ graph TD
             Worker2[Extraction Worker]
             Worker3[Daily Review Worker]
             Worker4[Signal Worker]
+            Worker5[Daily Review Embedding Worker]
         end
 
         Worker1 <--> DB
         Worker2 <--> DB
         Worker3 <--> DB
         Worker4 <--> DB
+        Worker5 <--> DB
         Worker3 -- Sends --> Telegram
     end
 
@@ -35,6 +37,7 @@ graph TD
     Worker2 <--> LLM
     Worker3 <--> LLM
     Worker4 <--> LLM
+    Worker5 <--> LLM
 ```
 
 ## Layers

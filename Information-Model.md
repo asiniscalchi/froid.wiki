@@ -84,9 +84,9 @@ The extraction prompt encodes several explicit constraints that shape what the s
 
 ## Semantic Search
 
-In parallel with extraction, each entry is embedded as a 1536-dimensional float vector using OpenAI `text-embedding-3-small`. The vector is stored in a `sqlite-vec` virtual table.
+In parallel with extraction, each journal entry is embedded as a 1536-dimensional float vector using OpenAI `text-embedding-3-small`. The same embedding process is applied independently to generated Daily Reviews. These vectors are stored in separate `sqlite-vec` virtual tables (`journal_entry_embedding_vec` and `daily_review_embedding_vec`).
 
-When a user runs a semantic search query, the query text is embedded at runtime using the same model, and similarity is computed against all stored entry vectors. This allows retrieval by *meaning* rather than keyword matching — a search for "feeling overwhelmed at work" can surface entries that never use those exact words.
+When a user runs a semantic search query, the query text is embedded at runtime using the same model, and similarity is computed against the stored vectors. This allows retrieval by *meaning* rather than keyword matching — a search for "feeling overwhelmed at work" can surface past journal entries or daily reviews that capture that sentiment without using those exact words.
 
 ---
 
@@ -152,10 +152,14 @@ journal_entries          ← raw text, permanent record
                                 ▼
                           daily_reviews  ← day-level synthesis, delivered via Telegram
                                 │
-                                ▼
-                          signals worker
+                                ├──▶ embedding worker
+                                │         │
+                                │         ▼
+                                │    daily_review_embedding_vec    ← float[1536], enables semantic search over past reviews
                                 │
-                                ▼
+                                └──▶ signals worker
+                                          │
+                                          ▼
                       daily_review_signals  ← granular tracking points (themes,
                                                emotions, behaviors, needs)
 ```
