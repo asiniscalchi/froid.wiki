@@ -1,6 +1,6 @@
 # Processing Pipeline
 
-When a user sends a message to Froid, it passes through several stages before being fully "processed".
+When a user sends a message to Froid, it passes through several stages before being fully processed.
 
 ## Flowchart
 
@@ -13,27 +13,31 @@ sequenceDiagram
     participant W as Workers
     participant L as LLM (OpenAI)
 
-    U->>T: Sends Message
+    U->>T: Sends message
     T->>S: create_journal_entry()
-    S->>DB: INSERT journal_entry
+    S->>DB: INSERT journal_entries
     S-->>T: Success
     T-->>U: "Entry captured!"
 
-    Note over DB,W: Asynchronous Processing
+    Note over DB,W: Asynchronous reconciliation
 
-    W->>DB: Poll for entries without extractions
-    DB-->>W: Entry ID
-    W->>L: Generate extraction (AI)
-    L-->>W: JSON Metadata
-    W->>DB: UPDATE journal_entry_extractions
+    W->>DB: Find entries missing or with failed extraction
+    DB-->>W: Entry IDs
+    W->>L: Generate extraction
+    L-->>W: Structured JSON
+    W->>DB: INSERT / UPDATE journal_entry_extractions (completed)
 
-    W->>DB: Poll for entries without embeddings
-    DB-->>W: Entry ID
-    W->>L: Generate embedding (AI)
-    L-->>W: Vector [f32; 1536]
-    W->>DB: INSERT journal_entry_embedding_vec
+    W->>DB: Find entries missing or with failed embedding
+    DB-->>W: Entry IDs
+    W->>L: Generate embedding
+    L-->>W: float[1536] vector
+    W->>DB: INSERT journal_entry_embedding_vec (completed)
 ```
 
 ## Immediate vs. Asynchronous
-- **Immediate**: The entry is stored in the database, and the user receives a confirmation. This ensures low latency and high reliability.
-- **Asynchronous**: Extractions and embeddings are handled by background workers. If an LLM provider is down, the workers will retry until the work is completed.
+
+**Immediate**: The entry is written to the database and the user receives a confirmation. This ensures low latency and guarantees the message is never lost, even if the LLM provider is temporarily unavailable.
+
+**Asynchronous (reconciliation)**: Extractions and embeddings are handled by background workers on a polling interval. Workers target entries that are either missing a result record or have a previous `failed` record. Failed records are deleted before a retry so the process is idempotent. If a worker cycle fails, the entry will be retried on the next interval.
+
+See [Workers](Workers) for configuration and per-worker details.
