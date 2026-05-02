@@ -38,6 +38,8 @@ sequenceDiagram
 
 **Immediate**: The entry is written to the database and the user receives a confirmation. This ensures low latency and guarantees the message is never lost, even if the LLM provider is temporarily unavailable.
 
-**Asynchronous (reconciliation)**: Extractions and embeddings are handled by background workers on a polling interval. Workers target entries that are either missing a result record or have a previous `failed` record. Failed records are deleted before a retry so the process is idempotent. If a worker cycle fails, the entry will be retried on the next interval.
+**Asynchronous (reconciliation)**: Extractions and embeddings are handled by background workers on a polling interval. Workers target entries that are either missing a result record or have a previous `failed` record. Daily reviews are generated on a schedule, and signals are subsequently extracted from those reviews by a dedicated signal worker.
+
+Failed records are generally deleted or updated before a retry so the process is idempotent. If a worker cycle fails, the entry or review will be retried on the next interval.
 
 See [Workers](Workers) for configuration and per-worker details.

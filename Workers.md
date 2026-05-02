@@ -33,6 +33,12 @@ On the next interval, `failed` entries are eligible for retry. `pending` and `co
 - **Trigger**: Scheduled interval (configurable via `FROID_DAILY_REVIEW_DELIVERY_INTERVAL_SECONDS`).
 - **Outcome**: A new `daily_reviews` record and a Telegram message sent to the user. Delivery status is tracked separately via `delivered_at` and `delivery_error`.
 
+### 4. Daily Review Signal Reconciliation Worker (`src/workers/signals.rs`)
+
+- **Task**: Extracts granular signals (themes, emotions, behaviors, etc.) from daily reviews.
+- **Trigger**: Completed `daily_reviews` with no signal record or a `failed` signal status.
+- **Outcome**: Populates `daily_review_signals` and marks the review `completed` in `signals_status`.
+
 ## Configuration
 
 Workers are disabled by default. Enable and tune them via environment variables (or equivalent CLI flags):
