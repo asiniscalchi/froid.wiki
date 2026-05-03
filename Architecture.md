@@ -18,6 +18,7 @@ graph TD
             Worker3[Daily Review Worker]
             Worker4[Signal Worker]
             Worker5[Daily Review Embedding Worker]
+            Worker6[Weekly Review Worker]
         end
 
         Worker1 <--> DB
@@ -25,7 +26,10 @@ graph TD
         Worker3 <--> DB
         Worker4 <--> DB
         Worker5 <--> DB
+        Worker6 <--> DB
+        
         Worker3 -- Sends --> Telegram
+        Worker6 -- Sends --> Telegram
     end
 
     subgraph External APIs
@@ -38,6 +42,7 @@ graph TD
     Worker3 <--> LLM
     Worker4 <--> LLM
     Worker5 <--> LLM
+    Worker6 <--> LLM
 ```
 
 ## Layers
@@ -50,10 +55,10 @@ The application layer wires everything together. It initializes the database, ru
 
 ### 3. Journal Domain (`src/journal/`)
 This is the heart of the system:
-- **Repositories**: Handle data persistence (`JournalRepository`, `EmbeddingRepository`, `ExtractionRepository`, `DailyReviewRepository`, `DailyReviewSignalRepository`, etc.).
+- **Repositories**: Handle data persistence (`JournalRepository`, `EmbeddingRepository`, `ExtractionRepository`, `DailyReviewRepository`, `DailyReviewSignalRepository`, `WeeklyReviewRepository`, etc.).
 - **Services**: Coordinate complex operations like semantic search, AI generation, and state updates.
 - **Backfill services**: Implement the reconciliation logic used by workers.
-- **Entities**: Core types such as `JournalEntry`, `Extraction`, `DailyReview`, and `DailyReviewSignal`.
+- **Entities**: Core types such as `JournalEntry`, `Extraction`, `DailyReview`, `DailyReviewSignal`, and `WeeklyReview`.
 
 ### 4. Workers (`src/workers/`)
 Workers follow a **Reconciliation Loop** pattern. They periodically scan the database for work in a `missing` or `failed` state and call external APIs (LLM provider) to advance that state to `completed`. See [Workers](Workers) for details.

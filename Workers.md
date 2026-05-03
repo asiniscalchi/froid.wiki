@@ -45,6 +45,12 @@ On the next interval, `failed` entries are eligible for retry. `pending` and `co
 - **Trigger**: `daily_reviews` with a `completed` status but no embedding record, or with a `failed` embedding record in `daily_review_embedding_metadata`.
 - **Outcome**: Populates `daily_review_embedding_vec` and marks the metadata row `completed`. Enables semantic search over past reviews.
 
+### 6. Weekly Review Delivery Worker (`src/workers/weekly_review.rs`)
+
+- **Task**: Generates a synthesis of the previous week's daily reviews and signals, then delivers it to the user via Telegram.
+- **Trigger**: Scheduled interval (usually every Monday). It identifies the most recent completed ISO week and checks if a review already exists.
+- **Outcome**: A new `weekly_reviews` record and a Telegram message sent to the user.
+
 ## Configuration
 
 Workers are disabled by default. Enable and tune them via environment variables (or equivalent CLI flags):
@@ -62,5 +68,7 @@ Workers are disabled by default. Enable and tune them via environment variables 
 | `FROID_EXTRACTION_WORKER_INTERVAL_SECONDS` | `300` | Polling interval |
 | `FROID_DAILY_REVIEW_DELIVERY_ENABLED` | `false` | Enable the daily review worker |
 | `FROID_DAILY_REVIEW_DELIVERY_INTERVAL_SECONDS` | — | Polling interval |
+| `FROID_WEEK_REVIEW_WORKER_ENABLED` | `false` | Enable the weekly review worker |
+| `FROID_WEEK_REVIEW_WORKER_INTERVAL_SECONDS` | — | Polling interval |
 
 All workers require `OPENAI_API_KEY` to be set.
