@@ -18,9 +18,60 @@ All representations are computed asynchronously. The raw text remains the author
 
 ## Entry Extraction
 
-When an entry is extracted, the LLM analyzes it and produces a structured document describing its emotional and psychological meaning (summary, domains, emotions, behaviors, needs, possible patterns).
+When an entry is extracted, the LLM analyzes it and produces a structured document describing its emotional and psychological meaning.
 
-*See [Entry Extraction Details](#entry-extraction) section for field-level documentation.*
+### `summary`
+A short, neutral summary of what the note says. No interpretation, no advice.
+
+### `domains`
+A list of life areas mentioned or implied by the note — for example: `work`, `health`, `relationships`, `finance`.
+
+### `emotions`
+A list of emotions detected in the note. Each entry has:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `label` | string | Name of the emotion (e.g. `frustration`, `relief`) |
+| `intensity` | 0.0 – 1.0 | How strongly the emotion appears in the note |
+| `confidence` | 0.0 – 1.0 | How certain the model is about this reading |
+
+### `behaviors`
+Actions, habits, or coping strategies described in or implied by the note. Each entry has:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `label` | string | Name of the behavior (e.g. `avoidance`, `exercise`) |
+| `valence` | enum | `positive`, `negative`, `ambiguous`, `neutral`, or `unclear` |
+| `confidence` | 0.0 – 1.0 | Model certainty |
+
+### `needs`
+Psychological needs or values that the note touches on. Each entry has:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `label` | string | Name of the need (e.g. `autonomy`, `connection`, `recognition`) |
+| `status` | enum | `activated`, `unmet`, `fulfilled`, or `unclear` |
+| `confidence` | 0.0 – 1.0 | Model certainty |
+
+### `possible_patterns`
+Cautious hypotheses about behavioral or emotional patterns suggested by the note. Each entry has:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `description` | string | Plain-language description of the pattern |
+| `confidence` | 0.0 – 1.0 | Model certainty |
+
+---
+
+## Design Principles Behind the Extraction
+
+The extraction prompt encodes several explicit constraints that shape what the system does and does not claim:
+
+- **No advice.** The model describes what is present; it does not tell the user what to do.
+- **No diagnosis.** No clinical language, no identity-level claims about the user as a person.
+- **Absence is silence, not a claim.** If a note is short or ambiguous, the model returns empty arrays rather than forcing structure.
+- **Confidence is explicit.** Every detected element carries a confidence score.
+- **Raw text is always the source of truth.** The extraction is an interpretation, not a fact.
 
 ---
 
