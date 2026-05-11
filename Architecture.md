@@ -89,7 +89,7 @@ When `FROID_MCP_ENABLED=true`, the following read-only tools are available at `h
 | `weekly_review_get_range` | Retrieve completed weekly reviews within a date range |
 | `signals_search` | Search daily review signals by type, label, or date range |
 
-All tools are read-only. They never generate new reviews or modify data. Froid is a single-user journal so no per-request authentication is required; `FROID_MCP_BIND` must be a loopback address.
+All tools are read-only. They never generate new reviews or modify data. Froid has no MCP authentication; restrict access at the network level. The default bind is `127.0.0.1:8080` (loopback only). Set `FROID_MCP_BIND=0.0.0.0:8080` when running in Docker Compose so other containers on the internal network can reach the server — do not publish the port to the host unless you add authentication.
 
 ## Technology Stack
 

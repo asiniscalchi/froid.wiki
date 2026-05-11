@@ -80,6 +80,6 @@ The MCP server runs alongside the workers in the same process when enabled.
 | Variable | Default | Description |
 |---|---|---|
 | `FROID_MCP_ENABLED` | `false` | Enable the MCP Streamable HTTP server |
-| `FROID_MCP_BIND` | `127.0.0.1:8080` | Loopback bind address for the MCP server; must be a loopback address |
+| `FROID_MCP_BIND` | `127.0.0.1:8080` | Bind address for the MCP server (use `0.0.0.0:8080` for Docker Compose) |
 
 The MCP server requires `OPENAI_API_KEY` to be set (used by the semantic search tool to embed queries). See [Architecture — MCP Tools](Architecture#mcp-tools) for the full list of available tools.
