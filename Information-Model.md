@@ -113,6 +113,20 @@ Unlike the daily review, the weekly review is explicitly designed to identify **
 
 ---
 
+## Read Access (MCP)
+
+All information layers are queryable by external AI clients through the MCP server. The available read tools map directly onto the data produced at each horizon:
+
+| Horizon | MCP Tools |
+|---|---|
+| **Entry** | `journal_get`, `journal_get_recent`, `journal_search_text`, `journal_search_semantic` |
+| **Day** | `daily_review_get`, `daily_review_get_range`, `signals_search` |
+| **Week** | `weekly_review_get`, `weekly_review_get_range` |
+
+Point-lookup tools (`journal_get`, `daily_review_get`, `weekly_review_get`) return `null` when no record exists for the requested id or date rather than erroring. Range and search tools return empty arrays. No tool generates new content — all reads are over already-completed records.
+
+---
+
 ## Information Flow Summary
 
 ```

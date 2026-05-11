@@ -72,3 +72,14 @@ Workers are disabled by default. Enable and tune them via environment variables 
 | `FROID_WEEK_REVIEW_WORKER_INTERVAL_SECONDS` | — | Polling interval |
 
 All workers require `OPENAI_API_KEY` to be set.
+
+## MCP Server Configuration
+
+The MCP server runs alongside the workers in the same process when enabled.
+
+| Variable | Default | Description |
+|---|---|---|
+| `FROID_MCP_ENABLED` | `false` | Enable the MCP Streamable HTTP server |
+| `FROID_MCP_BIND` | `127.0.0.1:8080` | Loopback bind address for the MCP server; must be a loopback address |
+
+The MCP server requires `OPENAI_API_KEY` to be set (used by the semantic search tool to embed queries). See [Architecture — MCP Tools](Architecture#mcp-tools) for the full list of available tools.
